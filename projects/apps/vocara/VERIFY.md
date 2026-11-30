@@ -19,6 +19,7 @@
 - TTS: 발음 버튼 뒤 logcat `GoogleTTSServiceImpl: TTS dispatch: en-us-x-…`, `AudioTrack: stop(…): called with N frames delivered`
 - 저장 유지: 저장하는 동작 → `adb shell am force-stop kr.msjin.vocab` → `adb shell am start -W -n kr.msjin.vocab/.MainActivity` → 값이 그대로
 - 패키지 이름은 2026-11-28부터 `kr.msjin.vocab`(그 전 기록의 `dev.cp.vocab`는 옛 이름 — 기기에서는 다른 앱이라 옛 기록이 넘어오지 않는다)
+- **Play에 올리기 전 release 실행 확인(2026-11-30 추가, 개인 PC)**: `flutter build apk --release` → `adb install -r build/app/outputs/flutter-apk/app-release.apk` → `adb logcat -c` → 앱 실행 → 10초 뒤 `adb shell pidof kr.msjin.vocab`가 숫자 + `adb logcat -d -b crash`가 비어 있음 + 첫 화면이 뜸. debug는 R8(코드 줄이기)을 안 써서 release에서만 나는 중단을 못 잡는다 — 내부 테스트 1 (1.0.0)이 이것(`WorkDatabase` 생성 실패)으로 실행 즉시 중단됐다. keep 규칙은 `android/app/proguard-rules.pro`
 - 서명 확인: `D:\dev\android-sdk\build-tools\36.1.0\apksigner.bat verify --print-certs <apk>` — 업로드 키면 `CN=Vocara, C=KR`, 키 없는 PC의 release는 `CN=Android Debug`. AAB는 `keytool -printcert -jarfile <aab>`
 
 4단계(2026-11-18~19)에는 저장소 밖 시험용 프로젝트 `D:\dev\tmp\vocab_probe`(패키지 `dev.cp.vocab_probe`, 시험 화면: SPEAK apple·ADD ROW·행 수 표시)로 같은 명령을 돌렸다. 아래 "마지막 결과"의 2026-11-19 이전 항목은 그 프로젝트 결과다.
