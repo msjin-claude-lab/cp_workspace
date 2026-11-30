@@ -55,8 +55,8 @@ Vocara는 국제 기준(CEFR)으로 고른 영단어를 초등부터 심화까�
 · 화면 아래에 작은 배너 광고가 있습니다. 모든 이용자에게 어린이 보호 기준을 적용해 맞춤 광고 없이 전체 이용가 광고만 보여 주며, 카드 학습·시험 화면에는 광고가 없습니다
 
 ■ 단어 출처
-The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Retrieved from https://www.cefr-j.org/download.html on 23/11/26.
-Word frequency: Google Books Ngram dataset (version 20200217), licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), as compiled in hackerb9/gwordlist (https://github.com/hackerb9/gwordlist).
+· 단어 목록: CEFR-J 어휘 목록 1.6판(도쿄외국어대학 Yukio Tono 편, https://www.cefr-j.org/download.html, 2026년 11월 23일 받음)
+· 단어 빈도: Google Books Ngram 데이터(20200217판, CC BY 3.0 https://creativecommons.org/licenses/by/3.0/), hackerb9/gwordlist(https://github.com/hackerb9/gwordlist) 정리본
 
 문의: mjins910517@gmail.com
 ```
@@ -66,7 +66,7 @@ Word frequency: Google Books Ngram dataset (version 20200217), licensed under CC
 | 항목 | 값 |
 |---|---|
 | 앱 카테고리 | 교육 |
-| 태그(최대 5개) | 교육, 언어 학습, 어휘, 영어, 학습 도구 — Play가 보여 주는 목록에서 가장 가까운 것을 고른다 |
+| 태그(최대 5개) | **교육, 시험 준비, 언어 교육, 초등 교육**(2026-11-30 설정 — Play 목록에 "어휘·영어·학습 도구"는 없음, 학습 가이드·사전은 고르지 않음) |
 | 이메일 주소(필수, 공개) | `mjins910517@gmail.com` |
 | 웹사이트 | 비워 둠(선택) |
 | 전화번호 | 비워 둠(선택) |
@@ -74,10 +74,10 @@ Word frequency: Google Books Ngram dataset (version 20200217), licensed under CC
 
 ## 글자 수 확인
 
-`python -c` 로 센 값(공백·줄바꿈 포함, 코드 블록 안 내용만). 마지막으로 센 날: 2026-11-29(광고 줄·문의 이메일 반영)
+`python -c` 로 센 값(공백·줄바꿈 포함, 코드 블록 안 내용만). 마지막으로 센 날: 2026-11-30(단어 출처를 한국어로만 — 사용자 결정. 자료 이름·판·편자·기관·라이선스·주소는 모두 유지. 앱 안 '앱 정보'의 영문 인용은 그대로)
 
 | 항목 | 글자 수 | 한도 |
 |---|---|---|
 | 앱 이름 | 24 | 30 |
 | 간단한 설명 | 46 | 80 |
-| 자세한 설명 | 1574 | 4,000 |
+| 자세한 설명 | 1471 | 4,000 |
