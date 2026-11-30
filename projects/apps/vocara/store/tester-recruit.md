@@ -70,7 +70,7 @@ Google Play에 앱을 정식으로 출시하려면 개인 개발자 계정은 �
 ## 받은 주소 다루기
 
 - 테스터 Gmail 주소는 **이 저장소에 적지 않는다**(GitHub에 공개 미러된다). Play Console 목록에만 넣는다
-- 참여 링크도 저장소에 적지 않는다 — Play Console 테스터 탭에서 복사한다
+- 비공개 테스트 참여 링크(2026-11-30 승인 뒤 확인 — 패키지 이름 기반이라 비밀이 아니고, 목록에 있는 계정만 참여된다): 웹 `https://play.google.com/apps/testing/kr.msjin.vocab` → "테스터 되기", 그다음 Play 스토어 `https://play.google.com/store/apps/details?id=kr.msjin.vocab`에서 설치
 
 ## 근거와 한계
 
