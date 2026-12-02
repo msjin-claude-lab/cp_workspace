@@ -1,6 +1,6 @@
 # Wiki Index
 
-> 18 pages | Last updated: 2026-11-30T11:44:11.275Z
+> 18 pages | Last updated: 2026-12-02T10:50:16.613Z
 
 ## architecture
 
