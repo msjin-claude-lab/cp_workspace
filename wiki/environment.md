@@ -2,7 +2,7 @@
 title: "Project Environment"
 tags: ["environment", "auto-detected"]
 created: 2026-11-17T09:38:36.504Z
-updated: 2026-11-30T11:44:11.182Z
+updated: 2026-12-02T10:50:16.512Z
 sources: ["project-memory-auto-detect"]
 links: []
 category: environment
