@@ -84,3 +84,7 @@
 - **Pages:** session-log-2026-11-28-2ccc04f4.md
 - **Summary:** Auto-captured session log for 890606dd-e33e-4674-bf41-33e601daba72 (omc-wiki-capture:573ec79c7701effeedd28afc8d6fc50e61a84693fb45494c5ff567e72976ff66)
 
+## [2026-12-02T10:58:28.029Z] ingest
+- **Pages:** session-log-2026-12-02-9d60baff.md
+- **Summary:** Auto-captured session log for 7030b362-2c5f-4930-8e26-6963c6f30a62 (omc-wiki-capture:2258c3732ed59e40de328bf79880c4ffe09999c8de2d2dafd5c167d3fda0ebf8)
+
