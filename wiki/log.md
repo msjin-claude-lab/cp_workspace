@@ -72,6 +72,10 @@
 - **Pages:** session-log-2026-11-26-d6769fe6.md
 - **Summary:** Auto-captured session log for 1a5aeca4-1542-454d-b994-bb47840e9d30 (omc-wiki-capture:fd44d70d4edf36e28f5556d1ee5f8e00bb69598ce3bf8241acab430b0b03100f)
 
+## [2026-11-27T09:27:26.587Z] ingest
+- **Pages:** session-log-2026-11-27-c8bc2a6e.md
+- **Summary:** Auto-captured session log for 249c50f9-c1dc-4784-8afd-3e1de091c52a (omc-wiki-capture:0343e2b009b3070caa0578a687fa0bb8ea22166b7273a26ba767dcc760f861a4)
+
 ## [2026-11-28T15:38:28.636Z] ingest
 - **Pages:** session-log-2026-11-28-f709f079.md
 - **Summary:** Auto-captured session log for 20d13a7f-1940-4be0-af65-10333136ffbb (omc-wiki-capture:153515c07c4ece6609478887d697dd4687e2e24ad636d74d40b46550550b129a)
