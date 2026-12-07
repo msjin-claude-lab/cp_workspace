@@ -20,7 +20,7 @@ React Native + Expo로 만든다([options.md](options.md) "3단계"). 이 파일
 | 도구 | 버전 | 비고 |
 |---|---|---|
 | Node.js | 24.18.0 | npm 11.16.0 |
-| Java | OpenJDK 21.0.11 | `JAVA_HOME`은 비어 있다 — 빌드 때 설정이 필요한지 4단계에서 확인 |
+| Java | OpenJDK 21.0.11(PATH) + **JDK 17**(`C:\Program Files\Java\jdk-17`) | **React Native 빌드 도구는 JDK 17이 필요하다.** Gradle이 못 찾으면 github.com에서 받으려다 막히므로 빌드 명령에 `"-Porg.gradle.java.installations.paths=C:/Program Files/Java/jdk-17"`을 붙인다(확인함 — verify.md 3·4회차) |
 | Android SDK | `D:\dev\android-sdk` (`ANDROID_HOME` 설정됨) | platforms;android-36, build-tools 36.x, NDK(Flutter 빌드가 받은 것) |
 
 ## 패키지
@@ -50,6 +50,12 @@ npx expo prebuild --platform android
 cd android && ./gradlew assembleDebug
 ```
 
+2026-12-07 사내망 PC에서 실제로 돌린 결과: 위 명령 중 프로젝트 생성·패키지 설치·prebuild는 exit 0, **Gradle 빌드는 통과하지 못했다**([verify.md](verify.md)). 고쳐 쓸 것 —
+- zip은 순수 JS `fflate`를 넣었다(`npm install fflate`). 타입 검사만 했고 사진이 많을 때의 메모리는 아직 못 봤다
+- 타입 검사 전에 `expo-env.d.ts`를 만들고 웹 전용 파일(`*.web.tsx`)을 뺀다
+- 빌드 명령: `./gradlew assembleDebug --console=plain --no-parallel "-Porg.gradle.java.installations.paths=<JDK 17 경로>"`
+- **프로젝트 경로는 아주 짧게** — `D:\dev\tmp\board_probe`에서도 Windows 260자 제한에 걸렸다(verify.md "함정"). 해결 방법은 아직 시험하지 않았다
+
 ## 가상 기기
 
 - 기존 `vocab_api36`(pixel_7, Android 36)을 같이 쓴다. 에뮬레이터 실행 확인은 개인 PC에서만 한다([projects/apps/CLAUDE.md](../../CLAUDE.md) "PC 역할")
@@ -58,10 +64,10 @@ cd android && ./gradlew assembleDebug
 
 | 항목 | 사내망 PC | 개인 PC |
 |---|---|---|
-| `create-expo-app`로 프로젝트 생성(템플릿을 어디서 받는지) | 아직 | 아직 |
-| 패키지 설치 | 아직 | 아직 |
-| 타입 검사·린트·테스트 | 아직 | 아직 |
-| 안드로이드 debug 빌드(prebuild + Gradle) | 아직 | 아직 |
+| `create-expo-app`로 프로젝트 생성(템플릿을 어디서 받는지) | exit 0 — github.com 없이 받아짐(2026-12-07) | 아직 |
+| 패키지 설치 | exit 0(2026-12-07) | 아직 |
+| 타입 검사·린트·테스트 | 타입 검사 exit 0(함정 2건 처리 뒤). 린트·테스트는 돌리지 않음 | 아직 |
+| 안드로이드 debug 빌드(prebuild + Gradle) | prebuild exit 0, **Gradle 빌드 5번 모두 exit 1**(2026-12-07 — 마지막은 경로 260자 초과) | 아직 |
 | 에디터: 서식 전부·기기 안 사진·한글 입력 | 에뮬레이터 실행은 이 PC에서 하지 않음 | 아직 |
 | FTS5 검색(관련도 순·강조·한글) | 아직 | 아직 |
 | 백업 파일 만들기·되살리기 | 아직 | 아직 |

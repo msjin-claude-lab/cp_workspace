@@ -45,7 +45,11 @@ React Native + Expo([options.md](options.md) "3단계")가 이 저장소의 PC�
 - **Gradle 9.4.1 배포 파일이 사내망에서 막힌다**(2026-12-07 사내망 PC) — `android/gradle/wrapper/gradle-wrapper.properties`의 `gradle-9.4.1-bin.zip`이 github.com으로 넘겨진다(307). [projects/SETUP.md](../../../SETUP.md) "Gradle 배포 파일"과 같은 문제. 받아 올 것:
   - 파일 `gradle-9.4.1-bin.zip` · 주소 `https://services.gradle.org/distributions/gradle-9.4.1-bin.zip` · sha256 `2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb` · 둘 곳 `C:\Users\M\.gradle\wrapper\dists\gradle-9.4.1-bin\arn2x92ynaizyzdaamcbpbhtj\`
   - 그 전까지 시험용 프로젝트는 **이미 캐시에 있던 Gradle 9.5.0-all로 바꿔** 빌드했다(시험용에서만 — 원본은 `gradle-wrapper.properties.orig`). 아래 빌드 결과는 9.5.0 기준이다
-- **첫 Gradle 빌드가 "다른 프로세스가 파일을 사용 중"으로 실패했다**(2026-12-07 사내망 PC, exit 1, 185초) — `~/.gradle/caches/9.5.0/kotlin-dsl/scripts/…/Build_gradle$2.class`를 다른 프로세스가 잡고 있었다. 원인은 확인 못 함(백신 검사로 추정). 다시 돌려 본다
+- **Gradle 빌드가 "다른 프로세스가 파일을 사용 중"으로 실패했다**(2026-12-07 사내망 PC, 1·2회차 모두 exit 1) — `~/.gradle/caches/9.5.0/kotlin-dsl/scripts/…/Build_gradle$N.class`. 실패한 파일이 매번 달랐고 한 번 돌릴 때마다 한 단계씩 더 나아갔다. **`--no-parallel`을 붙인 3회차에서는 이 오류가 나오지 않았다** — 그러나 4회차(`--no-parallel`)에서 내려받은 jar를 캐시로 옮기다 `Failed to delete original file '~\.gradle\.tmp\gradle_download…bin'`으로 또 실패했다 — 병렬 때문이 아니라 **새로 생긴 파일을 다른 프로그램이 잠깐 잡는 것**으로 본다(백신 실시간 검사로 추정, 확인 못 함). 돌릴 때마다 한 단계씩 나아가므로 같은 명령을 다시 돌린다. vocara(Flutter) 빌드에서는 이 오류를 겪은 기록이 없다
+- **React Native 빌드 도구가 JDK 17을 요구하는데 Gradle이 못 찾아 github.com에서 받으려다 막혔다**(2026-12-07 사내망 PC, 3회차 exit 1) — `node_modules/@react-native/gradle-plugin/*/build.gradle.kts`의 `kotlin { jvmToolchain(17) }`. PATH의 Java는 21이고, Gradle이 Temurin 17을 `https://github.com/adoptium/temurin17-binaries/…`에서 받으려 했다. 이 PC에는 `C:\Program Files\Java\jdk-17`이 있어 빌드 명령에 `"-Porg.gradle.java.installations.paths=C:/Program Files/Java/jdk-17"`을 붙였다(4회차). JDK 17이 없는 PC는 JDK 17을 따로 설치해야 한다
+- **네이티브(C++) 빌드가 Windows 경로 260자 제한에 걸린다**(2026-12-07 사내망 PC, 5회차 exit 1) — `ninja: error: Stat(rngesturehandler_codegen_autolinked_build/CMakeFiles/…/D_/dev/tmp/board_probe/node_modules/react-native-gesture-handler/shared/shadowNodes/react/renderer/components/rngesturehandler_codegen/RNGestureHandlerDetectorShadowNode.cpp.o): Filename longer than 260 characters`. 프로젝트 경로가 `D:\dev\tmp\board_probe`로 짧은데도 걸렸다 — CMake가 만드는 중간 파일 경로 안에 소스 파일의 전체 경로가 한 번 더 들어가기 때문이다(그 부분만 175자). 이 PC의 `HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled`는 `0`이다. **고치는 법은 시험하지 않았다** — 후보: ① 프로젝트를 더 짧은 경로에 둔다(예: `D:\b`) ② Windows 긴 경로 설정을 켠다(관리자 권한 필요, 사내망 PC는 정책 확인 필요. 켜도 ninja가 긴 경로를 받는지는 확인 못 함). 저장소의 앱 폴더(`D:\cp_workspace\projects\apps\<앱>`)는 시험용 경로보다 길어 **지금 방식으로는 저장소 안에서 빌드가 안 될 가능성이 높다** — 개인 PC(`D:\dev\workspace\…`)도 같다
+- **Kotlin 증분 캐시 파일도 잠긴다**(2026-12-07 사내망 PC, 5회차 로그 545줄 — 빌드를 멈추지는 않았다) — `node_modules\react-native-enriched-html\android\build\kotlin\compileDebugKotlin\cacheable\caches-jvm\…: 다른 프로세스가 파일을 사용 중`. [apps/SETUP.md](../../SETUP.md) "함정"의 `kotlin.incremental=false`와 같은 종류로 보인다. 앱 폴더를 만들 때 `android/gradle.properties`에 넣는 것을 검토한다(prebuild가 `android/`를 다시 만들므로 설정 플러그인이나 `expo-build-properties`로 넣어야 한다 — 확인 못 함)
+- **첫 빌드는 매우 오래 걸린다** — 실패한 5회차가 46분이었다(네이티브 코드를 기기 종류별로 처음부터 컴파일). NDK 27.1.12297006과 CMake 3.22.1은 빌드가 자동으로 받아 설치했다(Google 서버 — 사내망에서 받아짐)
 - `npm`이 명령마다 `Unknown env config "better-sqlite3-binary-host-mirror"` 경고를 낸다 — 이 PC의 npm 설정에 있던 항목이고 결과에는 영향이 없었다
 
 ## 명령으로 못 잡는 것 (개인 PC 에뮬레이터에서 볼 것)
@@ -58,7 +62,7 @@ React Native + Expo([options.md](options.md) "3단계")가 이 저장소의 PC�
 
 ## 마지막 결과
 
-### 2026-12-07 사내망 PC — 안드로이드 (진행 중)
+### 2026-12-07 사내망 PC — 안드로이드: **통과 못 함**(빌드 실패, 사용자 지시로 멈춤 — 개인 PC에서 이어 감)
 
 | 명령 | 종료 코드 | 판정 |
 |---|---|---|
@@ -68,7 +72,13 @@ React Native + Expo([options.md](options.md) "3단계")가 이 저장소의 PC�
 | `npx tsc --noEmit` (시험 코드 포함) | 0 | 통과 |
 | `npx expo prebuild --platform android --no-install` | 0 | 통과 |
 | `./gradlew assembleDebug` 1회차 (Gradle 9.5.0으로 바꿈) | 1 | 실패 — 파일 잠금 |
-| `./gradlew assembleDebug` 2회차 | (돌리는 중) | |
+| `./gradlew assembleDebug` 2회차 | 1 | 실패 — 파일 잠금(다른 파일) |
+| `./gradlew assembleDebug --no-parallel` 3회차 | 1 | 실패 — JDK 17을 못 찾아 github.com에서 받으려다 막힘(227초) |
+| 4회차: 위 + `-Porg.gradle.java.installations.paths=…jdk-17` | 1 | 실패 — JDK 17은 해결, 빌드 도구 컴파일까지 감. 내려받은 jar를 캐시로 옮기다 "원본 파일을 지우지 못함"(파일 잠금, 182초) |
+| 5회차: 같은 명령 | 1 | 실패 — **46분(2769초)** 동안 작업 562개까지 갔다가 `:app:buildCMakeDebug[arm64-v8a]`에서 **경로 260자 초과**(아래 "함정") |
+| 6회차 | — | 걸어 둔 반복이 시작했으나 사용자 지시("5회차도 실패면 멈춘다")로 중단. 결과 없음 |
+
+**안드로이드 debug 빌드: 통과하지 못함.** APK(`android/app/build/outputs/apk/debug/app-debug.apk`)가 한 번도 생기지 않았다. 빌드 로그 7개는 `D:\dev\tmp\board_probe\build-logs\`(저장소 밖, 사내망 PC)에 있다.
 | 검색 질의 시험 2개 | 0, 0 | 통과(PC SQLite) |
 | 에뮬레이터 실행 | — | 이 PC에서 하지 않음 — 개인 PC에서 필요 |
 
