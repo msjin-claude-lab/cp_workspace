@@ -1,10 +1,10 @@
-# board — 개발 환경 (주제별)
+# memo — 개발 환경
 
-React Native + Expo로 만든다([options.md](options.md) "3단계"). 이 파일은 **무엇을 어떻게 설치·설정하나**, 실제로 돌려 본 결과는 [verify.md](verify.md)에 둔다.
+React Native + Expo로 만든다([docs/options.md](docs/options.md) "3단계"). 이 파일은 **무엇을 어떻게 설치·설정하나**, 실제로 돌려 본 결과는 [VERIFY.md](VERIFY.md)에 둔다. (4단계까지 주제 폴더 `_drafts/board/setup.md`였다 — 2026-12-07 5단계에서 옮김)
 
 공통 환경 중 이 앱에도 그대로 해당하는 것:
-- Android SDK(`D:\dev\android-sdk`, `ANDROID_HOME`), 가상 기기, WHPX — [projects/apps/SETUP.md](../../SETUP.md) 2~4번(Flutter 부분은 해당 없음)
-- github.com에서만 받는 파일과 Gradle 배포 파일 — [projects/SETUP.md](../../../SETUP.md)
+- Android SDK(`D:\dev\android-sdk`, `ANDROID_HOME`), 가상 기기, WHPX — [projects/apps/SETUP.md](../SETUP.md) 2~4번(Flutter 부분은 해당 없음)
+- github.com에서만 받는 파일과 Gradle 배포 파일 — [projects/SETUP.md](../../SETUP.md)
 
 **아래 표의 "상태"가 "확인함"이 아닌 것은 문서로만 본 것이다.** 설치·빌드는 4단계에서 한다.
 
@@ -50,7 +50,7 @@ npx expo prebuild --platform android
 cd android && ./gradlew assembleDebug
 ```
 
-2026-12-07 사내망 PC에서 실제로 돌린 결과: 위 명령 중 프로젝트 생성·패키지 설치·prebuild는 exit 0, **Gradle 빌드는 통과하지 못했다**([verify.md](verify.md)). 고쳐 쓸 것 —
+2026-12-07 사내망 PC에서 실제로 돌린 결과: 위 명령 중 프로젝트 생성·패키지 설치·prebuild는 exit 0, **Gradle 빌드는 통과하지 못했다**([VERIFY.md](VERIFY.md)). 고쳐 쓸 것 —
 - zip은 순수 JS `fflate`를 넣었다(`npm install fflate`). 타입 검사만 했고 사진이 많을 때의 메모리는 아직 못 봤다
 - 타입 검사 전에 `expo-env.d.ts`를 만들고 웹 전용 파일(`*.web.tsx`)을 뺀다
 - 빌드 명령: `./gradlew assembleDebug --console=plain --no-parallel "-Porg.gradle.java.installations.paths=<JDK 17 경로>"`
@@ -58,7 +58,7 @@ cd android && ./gradlew assembleDebug
 
 ## 가상 기기
 
-- 기존 `vocab_api36`(pixel_7, Android 36)을 같이 쓴다. 에뮬레이터 실행 확인은 개인 PC에서만 한다([projects/apps/CLAUDE.md](../../CLAUDE.md) "PC 역할")
+- 기존 `vocab_api36`(pixel_7, Android 36)을 같이 쓴다. 에뮬레이터 실행 확인은 개인 PC에서만 한다([projects/apps/CLAUDE.md](../CLAUDE.md) "PC 역할")
 
 ## 확인 상태
 

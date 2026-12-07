@@ -4,9 +4,11 @@
 
 ## 진행 중
 
-- [board](board/HANDOFF.md) — 개인용 게시판형 메모 앱(게시판 여러 개, 네이버 에디터 수준 서식 본문 + 사진, 검색엔진식 검색, 로컬 DB). 3단계 끝(React Native + Expo) — 4단계(검증) 도중 멈춤: 사내망 PC에서 안드로이드 빌드가 통과하지 못함, 개인 PC에서 이어 감(2026-12-07)
+(없음)
 
 ## 완성(앱 폴더로 옮김)
+
+- [memo](../memo/CLAUDE.md) — 개인용 게시판형 메모 앱(주제 이름 board, React Native + Expo). 2026-12-07 5단계 끝(개인 PC) → `projects/apps/memo/`
 
 - [vocara](../vocara/CLAUDE.md) — 영단어 앱 Vocara(2026-11-29 폴더 이름 vocab → vocara)(초·중·고). 2026-11-19 5단계 끝 → `projects/apps/vocara/`
 
