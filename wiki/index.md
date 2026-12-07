@@ -1,6 +1,6 @@
 # Wiki Index
 
-> 18 pages | Last updated: 2026-12-02T10:50:16.613Z
+> 20 pages | Last updated: 2026-12-07T04:28:46.934Z
 
 ## architecture
 
@@ -35,5 +35,7 @@
 - [Session Log 2026-11-26](session-log-2026-11-26-6fd36c0f.md) — # Session Log 2026-11-26
 - [Session Log 2026-11-26](session-log-2026-11-26-a5268aff.md) — # Session Log 2026-11-26
 - [Session Log 2026-11-26](session-log-2026-11-26-d6769fe6.md) — # Session Log 2026-11-26
+- [Session Log 2026-11-27](session-log-2026-11-27-c8bc2a6e.md) — # Session Log 2026-11-27
 - [Session Log 2026-11-28](session-log-2026-11-28-2ccc04f4.md) — # Session Log 2026-11-28
 - [Session Log 2026-11-28](session-log-2026-11-28-f709f079.md) — # Session Log 2026-11-28
+- [Session Log 2026-12-02](session-log-2026-12-02-9d60baff.md) — # Session Log 2026-12-02
