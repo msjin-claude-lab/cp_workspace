@@ -1,12 +1,14 @@
 # board — 검증 기록 (4단계)
 
-React Native + Expo([options.md](options.md) "3단계")가 이 저장소의 PC에서 실제로 되는지 확인한 기록이다. 설치·설정 방법은 [setup.md](setup.md). 시험용 프로젝트는 저장소 밖 `D:\dev\tmp\board_probe`에 있다(git에 없음).
+React Native + Expo([options.md](options.md) "3단계")가 이 저장소의 PC에서 실제로 되는지 확인한 기록이다. 설치·설정 방법은 [setup.md](setup.md). 시험용 프로젝트는 저장소 밖에 있다(git에 없음) — 사내망 PC `D:\dev\tmp\board_probe`, 개인 PC `D:\b`(경로 길이 때문에 짧게).
 
 통과 판정은 **종료 코드와 새로 생긴 결과 파일**로만 한다. 안드로이드와 iOS를 따로 적는다.
 
 ## 명령
 
-작업 위치는 `D:\dev\tmp\board_probe`(앱 폴더를 만들면 그 폴더로 바꾼다).
+작업 위치는 시험용 프로젝트 폴더(앱 폴더를 만들면 그 폴더로 바꾼다). 만든 직후 `expo-env.d.ts`를 만들고 `src/components/*.web.tsx`를 지운다(아래 "함정"). 시험 코드는 [probe/](probe/)에서 복사한다(`probe.tsx` → `src/probe/`, `fts5-*.mjs` → `scripts/`).
+
+**개인 PC의 안드로이드 빌드는 `-PreactNativeArchitectures=x86_64`를 붙여야 통과한다**(에뮬레이터용만 — 아래 "함정"의 경로 길이).
 
 | 대상 | 명령 | 통과 판정 | 걸린 시간(사내망 PC) |
 |---|---|---|---|
@@ -29,7 +31,7 @@ React Native + Expo([options.md](options.md) "3단계")가 이 저장소의 PC�
 **서식 에디터 `react-native-enriched-html` 1.3.0** — 설치된 패키지의 타입 정의(`node_modules/react-native-enriched-html/lib/typescript/src/types.d.ts`)에서 확인. 타입 정의에 있다는 뜻이고 화면에서 동작을 본 것은 아니다.
 
 - 있다: 굵게·기울임·밑줄·취소선(`toggleBold` 등), 제목 6단계(`toggleH1`~`H6`), **글자 색·배경색·글자 크기·글꼴**(`setStyle`), **정렬 왼쪽·가운데·오른쪽·양쪽**(`setTextAlignment`), 글머리표·번호·체크 목록, 인용구, 링크(`setLink`), **사진 넣기**(`setImage(src, width, height)` — 주석에 "remote URL or local asset path"), 본문 가져오기(`getHTML`)
-- **없다: 가로 구분선** — 타입 정의에 구분선에 해당하는 함수가 없다. 명세의 "구분선"은 이 에디터로는 그대로 못 넣는다(사용자에게 물을 것)
+- **없다: 가로 구분선** — 타입 정의에 구분선에 해당하는 함수가 없다. 명세의 "구분선"은 이 에디터로는 그대로 못 넣는다 → 2026-12-07 사용자가 "빼기"로 정함(spec.md)
 
 **검색엔진식 검색 — 한글 낱말 중간 일치** (PC의 SQLite 3.53.1로 질의만 시험. 폰의 SQLite가 아니다)
 
@@ -48,6 +50,7 @@ React Native + Expo([options.md](options.md) "3단계")가 이 저장소의 PC�
 - **Gradle 빌드가 "다른 프로세스가 파일을 사용 중"으로 실패했다**(2026-12-07 사내망 PC, 1·2회차 모두 exit 1) — `~/.gradle/caches/9.5.0/kotlin-dsl/scripts/…/Build_gradle$N.class`. 실패한 파일이 매번 달랐고 한 번 돌릴 때마다 한 단계씩 더 나아갔다. **`--no-parallel`을 붙인 3회차에서는 이 오류가 나오지 않았다** — 그러나 4회차(`--no-parallel`)에서 내려받은 jar를 캐시로 옮기다 `Failed to delete original file '~\.gradle\.tmp\gradle_download…bin'`으로 또 실패했다 — 병렬 때문이 아니라 **새로 생긴 파일을 다른 프로그램이 잠깐 잡는 것**으로 본다(백신 실시간 검사로 추정, 확인 못 함). 돌릴 때마다 한 단계씩 나아가므로 같은 명령을 다시 돌린다. vocara(Flutter) 빌드에서는 이 오류를 겪은 기록이 없다
 - **React Native 빌드 도구가 JDK 17을 요구하는데 Gradle이 못 찾아 github.com에서 받으려다 막혔다**(2026-12-07 사내망 PC, 3회차 exit 1) — `node_modules/@react-native/gradle-plugin/*/build.gradle.kts`의 `kotlin { jvmToolchain(17) }`. PATH의 Java는 21이고, Gradle이 Temurin 17을 `https://github.com/adoptium/temurin17-binaries/…`에서 받으려 했다. 이 PC에는 `C:\Program Files\Java\jdk-17`이 있어 빌드 명령에 `"-Porg.gradle.java.installations.paths=C:/Program Files/Java/jdk-17"`을 붙였다(4회차). JDK 17이 없는 PC는 JDK 17을 따로 설치해야 한다
 - **네이티브(C++) 빌드가 Windows 경로 260자 제한에 걸린다**(2026-12-07 사내망 PC, 5회차 exit 1) — `ninja: error: Stat(rngesturehandler_codegen_autolinked_build/CMakeFiles/…/D_/dev/tmp/board_probe/node_modules/react-native-gesture-handler/shared/shadowNodes/react/renderer/components/rngesturehandler_codegen/RNGestureHandlerDetectorShadowNode.cpp.o): Filename longer than 260 characters`. 프로젝트 경로가 `D:\dev\tmp\board_probe`로 짧은데도 걸렸다 — CMake가 만드는 중간 파일 경로 안에 소스 파일의 전체 경로가 한 번 더 들어가기 때문이다(그 부분만 175자). 이 PC의 `HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled`는 `0`이다. **고치는 법은 시험하지 않았다** — 후보: ① 프로젝트를 더 짧은 경로에 둔다(예: `D:\b`) ② Windows 긴 경로 설정을 켠다(관리자 권한 필요, 사내망 PC는 정책 확인 필요. 켜도 ninja가 긴 경로를 받는지는 확인 못 함). 저장소의 앱 폴더(`D:\cp_workspace\projects\apps\<앱>`)는 시험용 경로보다 길어 **지금 방식으로는 저장소 안에서 빌드가 안 될 가능성이 높다** — 개인 PC(`D:\dev\workspace\…`)도 같다
+  - **개인 PC 결과(2026-12-07)**: 후보 ①을 시험 — `D:\b`에서 `arm64-v8a`·`x86_64`는 넘어갔으나 이름이 긴 `armeabi-v7a`에서 `ninja: error: mkdir(rngesturehandler_codegen_autolinked_build/CMakeFiles/…/D_/b/node_modules/react-native-gesture-handler/shared/shadowNodes/react/renderer/components/rngesturehandler_codegen): No such file or directory`로 exit 1(596초). 이 PC는 `LongPathsEnabled`가 이미 `1`인데도 실패했다 — CMake 3.22.1에 든 `ninja`가 긴 경로 설정을 따르지 않는 것으로 본다(추정, 확인 안 함). 폴더 경로는 248자 제한이라 파일(260자)보다 먼저 걸린 것으로 본다. **`-PreactNativeArchitectures=x86_64`로 에뮬레이터용만 빌드하면 exit 0(55초)**. 출시용(release)은 `arm64-v8a`·`armeabi-v7a`가 필요하므로 앱 폴더를 만들기 전에 해결해야 한다 — 후보: 새 CMake(새 ninja)를 쓰게 하기, `armeabi-v7a` 빼기(요즘 폰은 거의 64비트), 짧은 경로로 옮겨 빌드(`subst` 드라이브 등). 모두 시험하지 않았다
 - **Kotlin 증분 캐시 파일도 잠긴다**(2026-12-07 사내망 PC, 5회차 로그 545줄 — 빌드를 멈추지는 않았다) — `node_modules\react-native-enriched-html\android\build\kotlin\compileDebugKotlin\cacheable\caches-jvm\…: 다른 프로세스가 파일을 사용 중`. [apps/SETUP.md](../../SETUP.md) "함정"의 `kotlin.incremental=false`와 같은 종류로 보인다. 앱 폴더를 만들 때 `android/gradle.properties`에 넣는 것을 검토한다(prebuild가 `android/`를 다시 만들므로 설정 플러그인이나 `expo-build-properties`로 넣어야 한다 — 확인 못 함)
 - **첫 빌드는 매우 오래 걸린다** — 실패한 5회차가 46분이었다(네이티브 코드를 기기 종류별로 처음부터 컴파일). NDK 27.1.12297006과 CMake 3.22.1은 빌드가 자동으로 받아 설치했다(Google 서버 — 사내망에서 받아짐)
 - `npm`이 명령마다 `Unknown env config "better-sqlite3-binary-host-mirror"` 경고를 낸다 — 이 PC의 npm 설정에 있던 항목이고 결과에는 영향이 없었다
@@ -61,6 +64,23 @@ React Native + Expo([options.md](options.md) "3단계")가 이 저장소의 PC�
 - 링크를 누르면 브라우저가 열리는지
 
 ## 마지막 결과
+
+### 2026-12-07 개인 PC — 안드로이드: **debug 빌드 통과(x86_64만)**, 에뮬레이터 확인 전
+
+위치 `D:\b`. Node 26.13.0, npm 11.20.0, JDK 21(PATH) — JDK 17은 따로 설치하지 않았는데 빌드가 통과했다(Gradle이 github.com에서 받은 것으로 추정, 확인 안 함). Gradle 9.4.1은 원래 설정 그대로 받아졌다.
+
+| 명령 | 종료 코드 | 판정 |
+|---|---|---|
+| `create-expo-app` (`D:\`에서 이름 `b`) | 0 | 통과 |
+| 패키지 설치 | 0 | 통과 — 의존성 11개가 "기대값"과 같다 |
+| `npx tsc --noEmit` (웹 전용 파일 2개 지우고 `expo-env.d.ts` 만든 뒤, 시험 코드 포함) | 0 | 통과 |
+| 검색 질의 시험 2개 | 0, 0 | 통과 — "기대값"과 같은 결과 |
+| `npx expo prebuild --platform android --no-install` | 0 | 통과 |
+| `./gradlew assembleDebug` (모든 기기 종류) | 1 | 실패 — `armeabi-v7a`에서 경로 길이(596초, "함정") |
+| `./gradlew assembleDebug -PreactNativeArchitectures=x86_64` | 0 | **통과** — `app-debug.apk` 새로 생김(104,575,796바이트, 55초) |
+| 에뮬레이터(`vocab_api36`) 설치·실행 — `adb install` + Metro(`npx expo start --dev-client`) | 0 | 통과 — 시험 화면(`D:\b\src\probe\Screen.tsx`, 첫 화면 `src/app/index.tsx`를 이것으로 바꿈) 뜸 |
+| 폰 FTS5 검색(예시 글 5개 → "시판") | — | **통과** — 폰 SQLite 3.53.3, 3건(게시판 앱 만들기·검색 메모·앱 아이디어), PC 시험과 같음 |
+| 에디터 서식·한글 조합 입력·사진·링크·백업·알림 | — | 사용자가 손으로 확인할 차례 |
 
 ### 2026-12-07 사내망 PC — 안드로이드: **통과 못 함**(빌드 실패, 사용자 지시로 멈춤 — 개인 PC에서 이어 감)
 
