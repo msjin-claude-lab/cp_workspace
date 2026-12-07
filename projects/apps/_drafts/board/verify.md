@@ -1,0 +1,77 @@
+# board — 검증 기록 (4단계)
+
+React Native + Expo([options.md](options.md) "3단계")가 이 저장소의 PC에서 실제로 되는지 확인한 기록이다. 설치·설정 방법은 [setup.md](setup.md). 시험용 프로젝트는 저장소 밖 `D:\dev\tmp\board_probe`에 있다(git에 없음).
+
+통과 판정은 **종료 코드와 새로 생긴 결과 파일**로만 한다. 안드로이드와 iOS를 따로 적는다.
+
+## 명령
+
+작업 위치는 `D:\dev\tmp\board_probe`(앱 폴더를 만들면 그 폴더로 바꾼다).
+
+| 대상 | 명령 | 통과 판정 | 걸린 시간(사내망 PC) |
+|---|---|---|---|
+| 프로젝트 만들기 | `npx --yes create-expo-app@latest board_probe` (위치 `D:\dev\tmp`) | exit 0 + `package.json` 생김 | 93초 |
+| 패키지 설치 | `npx expo install expo-dev-client expo-sqlite expo-image-picker expo-file-system expo-sharing expo-document-picker expo-notifications react-native-enriched-html` → `npm install fflate` | 둘 다 exit 0 + `package.json`에 9개 | 약 20초 |
+| 타입 검사 | `npx tsc --noEmit` | exit 0 | 약 1분 |
+| 안드로이드 네이티브 프로젝트 | `npx expo prebuild --platform android --no-install` | exit 0 + `android/` 생김 | 1분 안쪽 |
+| 안드로이드 debug 빌드 | `cd android && ./gradlew assembleDebug --console=plain` | exit 0 + `android/app/build/outputs/apk/debug/app-debug.apk` 새로 생김 | (아래 "마지막 결과") |
+| 검색 질의 시험(PC) | `node scripts/fts5-probe.mjs`, `node scripts/fts5-bigram.mjs` (Node 24의 `node:sqlite`) | exit 0 + 아래 "기대값"의 결과 | 1초 |
+
+## 기대값
+
+- `package.json` 의존성: `expo` ~58.1.1, `react-native` 0.88.1, `react-native-enriched-html` ^1.3.0, `expo-sqlite` ~58.0.18, `expo-notifications` ~58.1.11, `expo-image-picker` ~58.0.10, `expo-file-system` ~58.0.16, `expo-sharing` ~58.0.24, `expo-document-picker` ~58.0.5, `expo-dev-client` ~58.0.22, `fflate` ^0.8.4
+- 타입 검사: 오류 0개 — 시험 코드 `src/probe/probe.tsx`(에디터 서식 전부·사진 넣기·FTS5 질의·매일 알림·zip 내보내기·가져오기를 부르는 코드) 포함
+- 검색 질의(두 글자씩 쪼갠 색인): "시판" → "게시판"이 든 글 3개, "찌개" → "김치찌개"가 든 글 1개, "게시판 검색" → 두 낱말이 모두 든 글 2개가 점수 순
+- 테스트: 아직 없음(시험용 프로젝트에 테스트 도구를 넣지 않았다)
+
+## 문서로 못 본 것 중 이번에 확인한 것
+
+**서식 에디터 `react-native-enriched-html` 1.3.0** — 설치된 패키지의 타입 정의(`node_modules/react-native-enriched-html/lib/typescript/src/types.d.ts`)에서 확인. 타입 정의에 있다는 뜻이고 화면에서 동작을 본 것은 아니다.
+
+- 있다: 굵게·기울임·밑줄·취소선(`toggleBold` 등), 제목 6단계(`toggleH1`~`H6`), **글자 색·배경색·글자 크기·글꼴**(`setStyle`), **정렬 왼쪽·가운데·오른쪽·양쪽**(`setTextAlignment`), 글머리표·번호·체크 목록, 인용구, 링크(`setLink`), **사진 넣기**(`setImage(src, width, height)` — 주석에 "remote URL or local asset path"), 본문 가져오기(`getHTML`)
+- **없다: 가로 구분선** — 타입 정의에 구분선에 해당하는 함수가 없다. 명세의 "구분선"은 이 에디터로는 그대로 못 넣는다(사용자에게 물을 것)
+
+**검색엔진식 검색 — 한글 낱말 중간 일치** (PC의 SQLite 3.53.1로 질의만 시험. 폰의 SQLite가 아니다)
+
+- FTS5 기본 방식(`unicode61`): 여러 낱말·관련도 순(`bm25`)·일치 대목 강조(`snippet`)가 된다. 낱말 앞부분 일치는 되고("검색" → "검색은"), **낱말 중간은 안 된다**("시판", "찌개" 0건)
+- 세 글자 방식(`trigram`): **두 글자 한글 검색어가 0건**("검색", "시판") — 한글에는 못 쓴다
+- **두 글자씩 겹쳐 쪼갠 글을 색인에 넣는 방식**(직접 작성 — "게시판" → "게시 시판"): 낱말 중간 일치("시판", "찌개")·여러 낱말·관련도 순이 모두 된다. 이 방식이면 일치 대목 강조는 FTS5의 `snippet` 대신 앱 코드로 원문에서 찾아 칠한다. 한 글자 검색어는 안 된다
+
+## 함정
+
+- **`create-expo-app` 직후 `npx tsc --noEmit`가 실패한다**(2026-12-07 사내망 PC, exit 2, 오류 3개)
+  - 2개는 `expo-env.d.ts`가 없어서다(`*.css`를 못 찾음). 이 파일은 `.gitignore`에 있고 Expo가 실행 때 만들어 준다. 같은 내용(`/// <reference types="expo/types" />`)으로 만들자 사라졌다
+  - 1개는 템플릿의 웹 전용 파일 `src/components/app-tabs.web.tsx`의 타입 오류다. 이 파일을 빼자 exit 0. 모바일만 만들므로 앱 폴더를 만들 때 웹 전용 파일(`*.web.tsx`)을 지운다
+- **Gradle 9.4.1 배포 파일이 사내망에서 막힌다**(2026-12-07 사내망 PC) — `android/gradle/wrapper/gradle-wrapper.properties`의 `gradle-9.4.1-bin.zip`이 github.com으로 넘겨진다(307). [projects/SETUP.md](../../../SETUP.md) "Gradle 배포 파일"과 같은 문제. 받아 올 것:
+  - 파일 `gradle-9.4.1-bin.zip` · 주소 `https://services.gradle.org/distributions/gradle-9.4.1-bin.zip` · sha256 `2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb` · 둘 곳 `C:\Users\M\.gradle\wrapper\dists\gradle-9.4.1-bin\arn2x92ynaizyzdaamcbpbhtj\`
+  - 그 전까지 시험용 프로젝트는 **이미 캐시에 있던 Gradle 9.5.0-all로 바꿔** 빌드했다(시험용에서만 — 원본은 `gradle-wrapper.properties.orig`). 아래 빌드 결과는 9.5.0 기준이다
+- **첫 Gradle 빌드가 "다른 프로세스가 파일을 사용 중"으로 실패했다**(2026-12-07 사내망 PC, exit 1, 185초) — `~/.gradle/caches/9.5.0/kotlin-dsl/scripts/…/Build_gradle$2.class`를 다른 프로세스가 잡고 있었다. 원인은 확인 못 함(백신 검사로 추정). 다시 돌려 본다
+- `npm`이 명령마다 `Unknown env config "better-sqlite3-binary-host-mirror"` 경고를 낸다 — 이 PC의 npm 설정에 있던 항목이고 결과에는 영향이 없었다
+
+## 명령으로 못 잡는 것 (개인 PC 에뮬레이터에서 볼 것)
+
+- 서식 에디터: 서식 전부가 화면에 그대로 보이는지, **한글을 치는 중(조합 중)에 서식을 바꾸거나 줄을 바꿔도 글자가 겹치거나 사라지지 않는지**, 사진첩에서 고른 사진이 본문 중간에 들어가고 저장 뒤 다시 열어도 보이는지(사진 파일을 앱 저장소로 옮긴 뒤의 주소로)
+- 폰의 `expo-sqlite`에서 FTS5 표가 만들어지고 위 질의가 같은 결과를 내는지
+- 사진이 여러 장 든 백업 zip 만들기·되살리기(걸리는 시간, 메모리)
+- 매일 알림: 권한 요청, 정한 시각에 오는지, 기기를 껐다 켠 뒤에도 오는지
+- 링크를 누르면 브라우저가 열리는지
+
+## 마지막 결과
+
+### 2026-12-07 사내망 PC — 안드로이드 (진행 중)
+
+| 명령 | 종료 코드 | 판정 |
+|---|---|---|
+| `create-expo-app` | 0 | 통과 — 템플릿이 github.com 없이 받아짐 |
+| 패키지 설치(`expo install`, `npm install fflate`) | 0, 0 | 통과 |
+| `npx tsc --noEmit` (처음) | 2 | 실패 → 함정 2건 처리 뒤 0 |
+| `npx tsc --noEmit` (시험 코드 포함) | 0 | 통과 |
+| `npx expo prebuild --platform android --no-install` | 0 | 통과 |
+| `./gradlew assembleDebug` 1회차 (Gradle 9.5.0으로 바꿈) | 1 | 실패 — 파일 잠금 |
+| `./gradlew assembleDebug` 2회차 | (돌리는 중) | |
+| 검색 질의 시험 2개 | 0, 0 | 통과(PC SQLite) |
+| 에뮬레이터 실행 | — | 이 PC에서 하지 않음 — 개인 PC에서 필요 |
+
+### iOS
+
+확인 못 함 — 이 저장소에 Mac과 유료 Apple Developer Program 계정이 없다. 길은 EAS 클라우드 빌드([options.md](options.md) 후보 2).

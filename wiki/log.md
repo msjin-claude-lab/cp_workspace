@@ -88,3 +88,7 @@
 - **Pages:** session-log-2026-12-02-9d60baff.md
 - **Summary:** Auto-captured session log for 7030b362-2c5f-4930-8e26-6963c6f30a62 (omc-wiki-capture:2258c3732ed59e40de328bf79880c4ffe09999c8de2d2dafd5c167d3fda0ebf8)
 
+## [2026-12-07T07:52:48.683Z] query
+- **Pages:** maven-surefire.md, isbn.md, hud.md, loan.md, gitea-oauth-wincred.md
+- **Summary:** Query "apps 검증 빌드 Gradle 사내망" → 5 results (of 5 total)
+
