@@ -92,3 +92,7 @@
 - **Pages:** maven-surefire.md, isbn.md, hud.md, loan.md, gitea-oauth-wincred.md
 - **Summary:** Query "apps 검증 빌드 Gradle 사내망" → 5 results (of 5 total)
 
+## [2026-12-02T11:46:06.269Z] ingest
+- **Pages:** session-log-2026-12-02-9400ce75.md
+- **Summary:** Auto-captured session log for df30cbc6-3da0-4f38-b2cf-4b40abf07b11 (omc-wiki-capture:fed770b06008ae412569ec37f64540702d9b84fcbdd23c401d022c9b5014d24a)
+
