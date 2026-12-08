@@ -3,22 +3,22 @@
 개인용 게시판형 메모 앱의 진행 상태 기록이다(`projects/apps/CLAUDE.md` "주제 인계"). 4단계까지 주제 이름 `board`(`_drafts/board/`), 2026-12-07 5단계에서 앱 이름 `memo`로 정해 이 폴더로 옮겼다. 규칙·명령은 [CLAUDE.md](CLAUDE.md).
 
 - 주제 한 줄: 혼자 쓰는 게시판형 메모 앱 — 게시판을 여러 개 만들어(목록형·앨범형) 글(제목 + 네이버 에디터 수준 서식 본문 + 글 중간중간 사진)을 쌓고 검색엔진식으로 찾아 읽는다. 계정·서버 없이 기기 안 로컬 DB에만 저장
-- 상태: 종료 · 2026-12-07 · 개인 PC
+- 상태: 진행 중 · 2026-12-08 13:10 · 사내망 PC
 
 ## 인계 — 새 세션은 여기부터 읽는다
 
-- **지금 단계**: **5단계(최종 결정) 끝**(2026-12-07 개인 PC) — 다음은 개발 시작(코드 구조 정하기). 도구 **React Native + Expo**로 확정(사용자 결정 "5단계 진행"), 앱 이름 **memo**(사용자 결정), 패키지 ID `kr.msjin.memo`. 4단계 독립 검증 **조건부 통과**([VERIFY.md](VERIFY.md) "판정"). **iOS 잠정 보류**(2026-12-07 사용자 결정)
+- **지금 단계**: **개발 중**(2026-12-08 사내망 PC) — 코드 구조 확정, DB 1판·게시판 목록/만들기·검색 순수 함수와 시험까지 만듦. 그 전: 5단계(최종 결정) 끝(2026-12-07 개인 PC). 도구 **React Native + Expo**로 확정(사용자 결정 "5단계 진행"), 앱 이름 **memo**(사용자 결정), 패키지 ID `kr.msjin.memo`. 4단계 독립 검증 **조건부 통과**([VERIFY.md](VERIFY.md) "판정"). **iOS 잠정 보류**(2026-12-07 사용자 결정)
 - **멈춘 곳**: 앱 폴더 만듦(Expo 템플릿 + 패키지 9종, 템플릿 화면 그대로), 주제 기록을 옮김(`_drafts/board/` → 이 폴더, `docs/`). **이 앱 폴더에서 모든 기기 종류 debug·release 빌드 통과** — CMake 3.31.6(ninja 1.12.1) + 빌드 메모리 4GB로 경로 길이·메모리 부족을 풂(`subst`는 실패, VERIFY.md "앱 폴더 빌드"). 4단계 조건 1 풀림
 - **다음 할 일(개인 PC)**:
-  1. (끝남) 5단계 독립 검증 통과·커밋(VERIFY.md "5단계 판정"). 남은 정리: 빈 폴더 `_drafts/board/`가 "사용 중"으로 안 지워졌다 — 다음 세션에서 `rmdir projects/apps/_drafts/board`(git에는 영향 없음)
-  2. **개발 시작 — 코드 구조를 사용자와 정한다**(폴더 나누기·상태 관리·DB 접근 방식. vocara는 "추천대로"로 정함). 화면은 [docs/spec.md](docs/spec.md) "화면": 게시판 목록(홈) → 게시판 만들기 / 글 목록(목록형·앨범형) → 글 읽기 / 글 쓰기·고치기, 검색, 설정
+  1. (끝남) 5단계 독립 검증 통과·커밋(VERIFY.md "5단계 판정"). 빈 폴더 `_drafts/board/`는 2026-12-08 사내망 PC에서 보니 이미 없음
+  2. **개발 — 코드 구조는 2026-12-08 "추천대로"로 정함**([CLAUDE.md](CLAUDE.md) "코드 구조"). 2026-12-08 사내망 PC에서 한 것: 템플릿 화면 지움, `src/db/migrate.ts`(1판), `src/features/boards/`(목록·만들기), `src/features/search/`(`bigram.ts`·`html-text.ts` — 4단계 조건 "숫자 문자 참조 되돌리기" 함수는 됨, 색인에 붙이는 것은 글 저장을 만들 때), jest-expo 시험 22개. tsc·lint·jest exit 0, 독립 검증 **조건부 통과**(VERIFY.md "개발 1"). **에뮬레이터 확인 안 함, 개인 PC에서 필요**: 첫 화면이 게시판 목록(빈 안내 문구)으로 뜨는지, 스플래시가 사라지고 그 사이 빈 화면이 길지 않은지, "새 게시판"으로 만들면 목록에 생기는지, 앱을 껐다 켜도 남는지. 다음 개발: 게시판 화면(글 목록 목록형·앨범형, 게시판 고치기·지우기) → 글 쓰기·읽기(에디터, 저장 때 `posts_fts`에 `toGrams(htmlToText(...))` 넣기) 화면은 [docs/spec.md](docs/spec.md) "화면": 게시판 목록(홈) → 게시판 만들기 / 글 목록(목록형·앨범형) → 글 읽기 / 글 쓰기·고치기, 검색, 설정
   3. 개발하며 반영할 4단계 조건(VERIFY.md "판정" 2~5): 화면 키보드에서 일반 입력 칸 한글 조합·조합 도중 서식 버튼 / 사진 — 읽기 화면·다시 열기·복원 뒤 표시, 넣을 때 앞뒤 줄바꿈, 안 쓰는 사진 파일 정리 / **검색 색인 전 HTML 숫자 문자 참조(`&#50669;`) 되돌리기** / 안 본 서식을 읽기 화면에서 확인. 그 밖에 읽기 화면 글자색 지정
   - 남은 확인(급하지 않음): 재부팅 뒤 알림, 알림 끄기·눌러 이동, 비행기 모드, 사진 많은 백업
   - 4단계 시험 화면은 [docs/probe/Screen.tsx](docs/probe/Screen.tsx)(시험용 프로젝트 `D:\b`는 저장소 밖, 개인 PC에만 — 지워도 된다). 가상 기기를 `-no-snapshot-save`로 켜면 끌 때 설치한 앱·한국어 키보드가 사라진다
 - **정한 것(2026-12-07)**: 가로 구분선은 뺀다 / 검색 세부(조사 제거형 색인·화면 형태·게시판별 필터·오타 허용)는 개발 때 정한다([docs/search-plan.md](docs/search-plan.md) "아직 정하지 않은 것") / iOS는 잠정 보류 / **초성 검색은 넣지 않는다** / 도구 React Native + Expo 확정, 앱 이름 memo. 명세 쪽은 docs/spec.md "인터뷰 뒤 고친 것"에 적음
 - **주의할 것**:
   - **빌드 전제**(이 PC에서 확인): Android SDK에 CMake 3.31.6, prebuild 뒤 `android/local.properties`·`android/gradle.properties` 두 줄 — [CLAUDE.md](CLAUDE.md) "빌드 전제". `android/`는 git에 없어 PC마다 prebuild부터 한다
-  - 사내망 PC에서 할 것: `sdkmanager "cmake;3.31.6"`(Google 서버 — 받아질 것으로 추정), `LongPathsEnabled` 확인(4단계 때 `0`), `gradle-9.4.1-bin.zip` 받아 오기(주소·sha256은 VERIFY.md "함정"), JDK 17 위치 지정(`-Porg.gradle.java.installations.paths=C:/Program Files/Java/jdk-17` — 개인 PC는 Gradle이 github.com에서 스스로 받음). 파일 잠금 오류가 여러 번 났다(백신으로 추정)
+  - 사내망 PC에서 할 것(2026-12-08 다시 봄 — 그대로, 그래서 이날 안드로이드 빌드는 안 함): `sdkmanager "cmake;3.31.6"`(Google 서버 — 받아질 것으로 추정. 지금 SDK에는 3.22.1만), `LongPathsEnabled` 켜기(지금 `0`, 관리자 권한), `gradle-9.4.1-bin.zip` 받아 오기(주소·sha256은 VERIFY.md "함정"), JDK 17 위치 지정(`-Porg.gradle.java.installations.paths=C:/Program Files/Java/jdk-17` — 개인 PC는 Gradle이 github.com에서 스스로 받음). 파일 잠금 오류가 여러 번 났다(백신으로 추정)
   - 사내망 PC는 에뮬레이터 실행 단계를 넣지 않는다
   - spec.md "가정" 표는 인터뷰에서 묻지 않고 정한 것이다(2026-12-07 사용자에게 보여 줬고 고치라는 말은 없었다)
   - 뺀 것: 댓글, 가입·로그인, 서버, 위젯, 앱 잠금, 자동 백업·클라우드, 글 양식이 다른 게시판 종류, 에디터의 표
@@ -55,3 +55,5 @@
 - 2026-12-07 개인 PC · 4단계 판정 · `/oh-my-claudecode:verify` → verifier 에이전트 독립 판정 **조건부 통과**(수용 기준 17개: 검증됨 4·부분 8·미검증 2·범위 밖 3). 조건 5개는 5단계 첫 작업으로(verify.md "판정")
 - 2026-12-07 개인 PC · 5단계 · 사용자 결정 — React Native + Expo 확정, 앱 이름 memo. 앱 폴더 생성(Expo 템플릿, 패키지 9종, kr.msjin.memo), 주제 기록을 옮김. subst 빌드는 경로가 섞여 실패 → CMake 3.31.6(ninja 1.12.1) 추가로 이 폴더에서 모든 기기 종류 debug 통과, release는 메모리 부족으로 멈춰 빌드 메모리 4GB로 올려 통과
 - 2026-12-07 개인 PC · 5단계 완료 · `/oh-my-claudecode:verify` → verifier 에이전트 독립 검증 통과(타입 검사·lint·prebuild·debug/release 4가지 기기 종류). 찾은 것: prebuild가 android/를 통째로 다시 만들어 빌드 설정 두 줄을 매번 다시 넣어야 함, prebuild 직후 첫 빌드는 파일 잠김으로 실패할 수 있어 다시 돌리면 통과, 웹 전용 훅 파일 지움, eslint 설정 들어옴. 대화 크기 한도로 세션 종료(주제 종료)
+- 2026-12-08 사내망 PC · 개발 · 코드 구조를 사용자가 "추천대로"로 정함(기능별 폴더, 상태 라이브러리 없이 SQLiteProvider+훅, SQL 직접 + user_version, jest-expo). 템플릿 화면 지움, DB 1판·게시판 목록/만들기·검색 조각·HTML 글자 뽑기와 시험 18개. tsc·lint·jest exit 0. 안드로이드 빌드는 이 PC 전제(CMake 3.31.6·긴 경로·Gradle 9.4.1)가 없어 안 함, 에뮬레이터 확인은 개인 PC로
+- 2026-12-08 사내망 PC · 개발 검증 · verifier 에이전트 독립 검증 조건부 통과(차단 결함 0). 지적 반영 — 판 올리기 함수·게시판 저장소 시험 4개 추가(Node SQLite 어댑터 `src/db/test-db.ts`), 판 올리기 단계의 외래 키 꺼짐을 주석으로. 시험 22개 exit 0. 커밋은 사용자가 "지금은 그대로 두기"로 정함

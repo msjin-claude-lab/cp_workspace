@@ -15,6 +15,7 @@
 | 의존성 | `npm install` (새 패키지는 반드시 `npx expo install <패키지>`) |
 | 타입 검사 | `npx tsc --noEmit` |
 | 린트 | `npx expo lint` |
+| 시험 | `npm test` (jest-expo. `src/**/*.test.ts` — DB 판 올리기 시험은 Node 내장 `node:sqlite`로 돈다) |
 | 안드로이드 네이티브 폴더 만들기 | `npx expo prebuild --platform android --no-install` 뒤 두 가지를 고친다(아래 "빌드 전제"): `android/local.properties`에 `cmake.dir=D:/dev/android-sdk/cmake/3.31.6`(슬래시로 — 역슬래시 하나는 properties가 삼킨다), `android/gradle.properties`의 `org.gradle.jvmargs`를 `-Xmx4096m -XX:MaxMetaspaceSize=1024m`로 |
 | 안드로이드 debug 빌드 | `cd android && ./gradlew assembleDebug --console=plain` |
 | 안드로이드 release 빌드(지금은 debug 키 서명 — 출시 서명은 아직) | `cd android && ./gradlew assembleRelease --console=plain` |
@@ -34,9 +35,14 @@
 - **빌드 메모리**: 템플릿 기본(`-Xmx2048m -XX:MaxMetaspaceSize=512m`)으로는 release의 코드 줄이기(`minifyReleaseWithR8`)에서 `OutOfMemoryError: Metaspace`가 나며 빌드가 멈춘 채 끝나지 않는다. 4096m/1024m로 올리면 통과. 멈췄으면 그 빌드의 Java 프로세스(Gradle·Kotlin 데몬, `.gradle\jdks\` 작업자)를 끄고 다시 돌린다
 - 첫 빌드는 3~4분 이상(네이티브 코드 컴파일). JDK 17은 Gradle이 `~/.gradle/jdks/`에 스스로 받아 쓴다(개인 PC). 사내망 PC는 Gradle·JDK 17을 github.com에서 받으려 해 막힌다(VERIFY.md "함정")
 
-## 코드 구조
+## 코드 구조 (2026-12-08 사용자 결정 — "추천대로")
 
-아직 정하지 않았다 — 개발을 시작할 때 사용자와 정한다(vocara는 기능별 폴더·라우터 한 곳·상태 관리 하나를 "추천대로"로 정함). 지금 `src/`는 Expo 템플릿 그대로다.
+| 무엇 | 정한 것 | 이유 |
+|---|---|---|
+| 폴더 | **기능별** `src/features/<기능>/`(boards·posts·editor·search·backup·reminder·settings), DB는 `src/db/`(열기·스키마·판 올리기). `src/app/`(Expo Router) 화면 파일은 얇게 — 기능 폴더의 화면 컴포넌트를 불러오기만 | 기능 하나를 고칠 때 그 폴더만 본다 |
+| 상태 관리 | **라이브러리 없음, DB가 기준** — `src/app/_layout.tsx`의 expo-sqlite `SQLiteProvider`(onInit = 판 올리기), 기능별 훅(`useBoards` 등)이 `useSQLiteContext()`로 읽고 화면에 돌아올 때(`useFocusEffect`) 다시 읽는다 | 로컬 DB 하나뿐이라 따로 들고 있을 상태가 적다 |
+| DB 접근 | **ORM 없이 SQL 직접**. 판 올리기는 `PRAGMA user_version`(`src/db/migrate.ts`) — 판을 올릴 때 `MIGRATIONS` 배열에 단계를 덧붙인다 | FTS5 두 글자 조각 색인을 직접 다뤄야 한다 |
+| 시험 | **jest-expo**(`npm test`). 순수 함수(검색 조각 나누기·HTML에서 글자 뽑기 등)부터 | DB·화면 없이 빠르게 돈다 |
 
 정해진 것:
 - 화면은 **Expo Router**(`src/app/`), 화면 구성은 [docs/spec.md](docs/spec.md) "화면": 게시판 목록(홈) → 게시판 만들기·고치기 / 글 목록(목록형·앨범형) → 글 읽기 / 글 쓰기·고치기, 검색, 설정

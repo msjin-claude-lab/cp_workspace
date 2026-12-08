@@ -17,6 +17,8 @@ React Native + Expo([docs/options.md](docs/options.md) "3단계")가 이 저장�
 | 타입 검사 | `npx tsc --noEmit` | exit 0 | 약 1분 |
 | 안드로이드 네이티브 프로젝트 | `npx expo prebuild --platform android --no-install` | exit 0 + `android/` 생김 | 1분 안쪽 |
 | 안드로이드 debug 빌드 | `cd android && ./gradlew assembleDebug --console=plain` | exit 0 + `android/app/build/outputs/apk/debug/app-debug.apk` 새로 생김 | (아래 "마지막 결과") |
+| 린트 | `npx expo lint` | exit 0 | — |
+| 시험(2026-12-08부터) | `npm test` (jest-expo) | exit 0 + `Tests: N passed`(실패 0) | 약 15초 |
 | 검색 질의 시험(PC) | `node scripts/fts5-probe.mjs`, `node scripts/fts5-bigram.mjs` (Node 24의 `node:sqlite`) | exit 0 + 아래 "기대값"의 결과 | 1초 |
 
 ## 기대값
@@ -24,7 +26,7 @@ React Native + Expo([docs/options.md](docs/options.md) "3단계")가 이 저장�
 - `package.json` 의존성: `expo` ~58.1.1, `react-native` 0.88.1, `react-native-enriched-html` ^1.3.0, `expo-sqlite` ~58.0.18, `expo-notifications` ~58.1.11, `expo-image-picker` ~58.0.10, `expo-file-system` ~58.0.16, `expo-sharing` ~58.0.24, `expo-document-picker` ~58.0.5, `expo-dev-client` ~58.0.22, `fflate` ^0.8.4
 - 타입 검사: 오류 0개 — 시험 코드 `src/probe/probe.tsx`(에디터 서식 전부·사진 넣기·FTS5 질의·매일 알림·zip 내보내기·가져오기를 부르는 코드) 포함
 - 검색 질의(두 글자씩 쪼갠 색인): "시판" → "게시판"이 든 글 3개, "찌개" → "김치찌개"가 든 글 1개, "게시판 검색" → 두 낱말이 모두 든 글 2개가 점수 순
-- 테스트: 아직 없음(시험용 프로젝트에 테스트 도구를 넣지 않았다)
+- 테스트(2026-12-08): 4개 파일 18개 통과 — 검색 조각·검색식(`bigram.test.ts`), HTML 글자 뽑기·숫자 문자 참조(`html-text.test.ts`), 게시판 이름 검사(`board-repo.test.ts`), DB 판 올리기 SQL을 Node `node:sqlite`로 실제 실행 + 에디터 HTML → 조각 색인 → "시판" 검색(`migrate.test.ts`)
 
 ## 문서로 못 본 것 중 이번에 확인한 것
 
@@ -68,6 +70,12 @@ React Native + Expo([docs/options.md](docs/options.md) "3단계")가 이 저장�
 - 링크를 누르면 브라우저가 열리는지
 
 ## 마지막 결과
+
+### 개발 1 — 2026-12-08 사내망 PC, 독립 검증(verifier 에이전트): **조건부 통과**(차단 결함 0)
+
+- `npx tsc --noEmit` exit 0 · `npx expo lint` exit 0 · `npx jest` exit 0. verifier가 따로 돌렸을 때 18개였고, 지적을 반영해 **22개 통과**(판 올리기 함수 다시 부르기·높은 판 거절, 게시판 만들기·목록을 Node SQLite 위에서 — `src/db/test-db.ts`)
+- 지적 반영: 판 올리기 트랜잭션 연결에서는 외래 키가 꺼져 있다 → `migrate.ts` 주석으로 "단계에서는 CASCADE에 기대지 말 것"을 남김
+- **남은 것(개인 PC 에뮬레이터)**: 폰 SQLite에서 판 올리기(FTS5 표 생성, 여러 문장 `execAsync`), 첫 화면·스플래시가 넘어갈 때 빈 화면이 잠깐 보이는지(`SQLiteProvider`가 준비 전 아무것도 안 그림), 게시판 만들기 → 목록 갱신, 껐다 켜도 남는지, 이름 칸 한글 입력. 안드로이드 빌드는 이 PC 전제가 없어 안 함
 
 ### 판정 — 2026-12-07 개인 PC, 독립 검증(`/oh-my-claudecode:verify` → verifier 에이전트): **조건부 통과**
 
